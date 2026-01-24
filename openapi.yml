@@ -1,0 +1,198 @@
+openapi: 3.0.3
+info:
+  title: Recipes API
+  description: API for managing recipes and their ingredients.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Local Backend
+  - url: http://localhost:3000
+    description: Local Backend (Mock)
+paths:
+  /recipes:
+    get:
+      summary: Get all recipes
+      description: Returns a list of all recipes.
+      responses:
+        '200':
+          description: A list of recipes.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Recipe'
+    post:
+      summary: Add a new recipe
+      description: Creates a new recipe.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Recipe'
+      responses:
+        '201':
+          description: Recipe created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recipe'
+  /recipes/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 64
+        description: The recipe ID.
+    get:
+      summary: Get a recipe by ID
+      description: Returns a single recipe.
+      responses:
+        '200':
+          description: The recipe.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recipe'
+        '404':
+          description: Recipe not found.
+    put:
+      summary: Update a recipe
+      description: Updates an existing recipe by ID.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Recipe'
+      responses:
+        '200':
+          description: Recipe updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recipe'
+        '404':
+          description: Recipe not found.
+    delete:
+      summary: Delete a recipe
+      description: Deletes a recipe by ID.
+      responses:
+        '200':
+          description: Recipe deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recipe'
+        '404':
+          description: Recipe not found.
+components:
+  schemas:
+    Recipe:
+      type: object
+      required:
+        - name
+        - portions
+        - duration
+        - level_of_difficulty
+        - ingredients
+        - preparation
+      properties:
+        id:
+          type: string
+          maxLength: 64
+        name:
+          type: string
+          maxLength: 100
+        img:
+          type: string
+          maxLength: 255
+          pattern: '^(/|https?://).+'
+          description: URL of the recipe image, absolute or relative.
+        servings:
+          type: integer
+          minimum: 1
+        lastEdited:
+          type: string
+          format: date-time
+        duration:
+          type: integer
+          minimum: 1
+          description: Preparation time in minutes.
+        difficulty:
+          $ref: '#/components/schemas/Difficulty'
+        ingredients:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ingredient'
+        preparation:
+          type: string
+          maxLength: 2000
+    Ingredient:
+      type: object
+      required:
+        - unit
+        - quantity
+        - name
+      properties:
+        unit:
+          $ref: '#/components/schemas/IngredientUnit'
+        quantity:
+          type: number
+          exclusiveMinimum: 0
+        name:
+          type: string
+          maxLength: 100
+    Difficulty:
+      type: string
+      enum:
+        - easy
+        - medium
+        - hard
+      description: |
+        Difficulty level of the recipe, reflecting required cooking skills:
+        * `easy` - Basic skills: Simple techniques, few ingredients, and minimal preparation time. Suitable for beginners.
+        * `medium` - Intermediate skills: Requires some experience, handling of more complex techniques or timing, and a variety of ingredients.
+        * `hard` - Advanced skills: Demanding recipes requiring precise techniques, advanced equipment, or extensive preparation and timing.
+    IngredientUnit:
+      type: string
+      enum:
+        - pieces
+        - grams
+        - kilograms
+        - milliliters
+        - liters
+        - teaspoons
+        - tablespoons
+        - cups
+        - cloves
+        - pinches
+        - packages
+        - cans
+        - bottles
+        - slices
+        - sprigs
+        - stalks
+        - cubes
+      description: |
+        Units for portions of ingredients:
+        * `pieces` - Generic unit for items like eggs or tomatoes.
+        * `grams` - Weight in grams (g).
+        * `kilograms` - Weight in kilograms (kg).
+        * `milliliters` - Volume in milliliters (ml).
+        * `liters` - Volume in liters (l).
+        * `teaspoons` - Small spoon (TL/Teelöffel).
+        * `tablespoons` - Large spoon (EL/Esslöffel).
+        * `cups` - Standard cup volume.
+        * `cloves` - For garlic cloves.
+        * `pinches` - Very small amount (Prise).
+        * `packages` - For pre-packaged items like baking powder.
+        * `cans` - For canned goods.
+        * `bottles` - For bottled liquids.
+        * `slices` - For items like bread or ham.
+        * `sprigs` - For herbs like rosemary.
+        * `stalks` - For items like celery.
+        * `cubes` - For items in cube form, e.g., fresh yeast or bouillon cubes.
