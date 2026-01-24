@@ -94,18 +94,22 @@ components:
     Recipe:
       type: object
       required:
+        - id
         - name
-        - portions
+        - servings
+        - lastEdited
         - duration
-        - level_of_difficulty
+        - difficulty
         - ingredients
         - preparation
       properties:
         id:
           type: string
           maxLength: 64
+          readOnly: true
         name:
           type: string
+          minLength: 1
           maxLength: 100
         img:
           type: string
@@ -118,6 +122,7 @@ components:
         lastEdited:
           type: string
           format: date-time
+          readOnly: true
         duration:
           type: integer
           minimum: 1
@@ -126,6 +131,7 @@ components:
           $ref: '#/components/schemas/Difficulty'
         ingredients:
           type: array
+          maxItems: 100
           items:
             $ref: '#/components/schemas/Ingredient'
         preparation:
@@ -145,6 +151,7 @@ components:
           exclusiveMinimum: 0
         name:
           type: string
+          minLength: 1
           maxLength: 100
     Difficulty:
       type: string
