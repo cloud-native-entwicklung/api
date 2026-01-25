@@ -81,12 +81,8 @@ paths:
       summary: Delete a recipe
       description: Deletes a recipe by ID.
       responses:
-        '200':
+        '204':
           description: Recipe deleted.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Recipe'
         '404':
           description: Recipe not found.
 components:
