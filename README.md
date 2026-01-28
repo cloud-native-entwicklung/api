@@ -28,3 +28,11 @@ Die Spezifikation enthält Validierungsregeln für:
 - Pflichtfelder
 - Wertebereiche (z.B. Portionen > 0, Dauer in Minuten > 0)
 - Erlaubte Einheiten für Zutaten
+
+## Weiterführende Themen
+Über separate Branches und PRs in diesem Projekt sind folgende weiterführende Themen enthalten:
+- Paginierung
+- ProblemDetails
+- HAL (Hypertext Application Language)
+- Zutaten als Hauptressource und Verknüpfung als Subressource des Rezeptes mit der Menge
+- IBM API Connect - Configuration (beispielhaft, ungetestet)
