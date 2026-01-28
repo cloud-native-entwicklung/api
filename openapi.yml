@@ -40,13 +40,7 @@ paths:
                 $ref: '#/components/schemas/Recipe'
   /recipes/{id}:
     parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          maxLength: 64
-        description: The recipe ID.
+      - $ref: '#/components/parameters/RecipeIdParam'
     get:
       summary: Get a recipe by ID
       description: Returns a single recipe.
@@ -86,6 +80,15 @@ paths:
         '404':
           description: Recipe not found.
 components:
+  parameters:
+    RecipeIdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        maxLength: 64
+      description: The recipe ID.
   schemas:
     Recipe:
       type: object
