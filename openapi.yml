@@ -39,6 +39,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Recipe'
+        '400':
+          description: Ungültige Anfragedaten. Dies kann durch fehlende Pflichtfelder oder Verletzungen von Validierungsregeln (z.B. zu kurzer Name) verursacht werden.
   /recipes/{id}:
     summary: Operations on a single recipe
     parameters:
@@ -53,8 +55,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Recipe'
+        '400':
+          description: Ungültiges ID-Format. Die ID entspricht nicht den erwarteten Anforderungen.
         '404':
-          description: Recipe not found.
+          description: Rezept nicht gefunden. Es existiert kein Rezept mit der angegebenen ID.
     put:
       summary: Update a recipe
       description: Updates an existing recipe by ID.
@@ -71,16 +75,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Recipe'
+        '400':
+          description: Ungültige Daten oder ID-Konflikt. Der Request-Body ist fehlerhaft oder die ID im Pfad stimmt nicht mit der ID im Body überein.
         '404':
-          description: Recipe not found.
+          description: Rezept nicht gefunden. Das zu aktualisierende Rezept existiert nicht.
     delete:
       summary: Delete a recipe
       description: Deletes a recipe by ID.
       responses:
         '204':
           description: Recipe deleted.
+        '400':
+          description: Ungültiges ID-Format.
         '404':
-          description: Recipe not found.
+          description: Rezept nicht gefunden.
 components:
   parameters:
     RecipeIdParam:
