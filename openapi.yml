@@ -10,6 +10,7 @@ servers:
     description: Local Backend (Mock)
 paths:
   /recipes:
+    summary: Operations on recipes collection
     get:
       summary: Get all recipes
       description: Returns a list of all recipes.
@@ -39,6 +40,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Recipe'
   /recipes/{id}:
+    summary: Operations on a single recipe
     parameters:
       - $ref: '#/components/parameters/RecipeIdParam'
     get:
@@ -92,15 +94,31 @@ components:
   schemas:
     Recipe:
       type: object
+      examples:
+        - id: "1"
+          name: "Spaghetti Carbonara"
+          img: "/recipe_pictures/default.jpg"
+          servings: 2
+          lastEdited: "2024-01-29T10:00:00Z"
+          duration: 20
+          difficulty: "easy"
+          ingredients:
+            - name: "Spaghetti"
+              quantity: 250
+              unit: "grams"
+            - name: "Eggs"
+              quantity: 2
+              unit: "pieces"
+          preparation: "Cook pasta, mix eggs with cheese, combine."
       required:
         - id
         - name
         - servings
         - lastEdited
         - duration
-        - difficulty
         - ingredients
         - preparation
+        - img
       properties:
         id:
           type: string
@@ -111,9 +129,12 @@ components:
           minLength: 1
           maxLength: 100
         img:
-          type: string
+          type:
+            - string
+            - "null"
           maxLength: 255
           pattern: '^(/|https?://).+'
+          default: /recipe_pictures/default.jpg
           description: URL of the recipe image, absolute or relative.
         servings:
           type: integer
@@ -154,6 +175,7 @@ components:
           maxLength: 100
     Difficulty:
       type: string
+      default: medium
       enum:
         - easy
         - medium
