@@ -126,7 +126,6 @@ components:
         - duration
         - ingredients
         - preparation
-        - img
       properties:
         id:
           type: string
