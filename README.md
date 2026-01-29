@@ -4,7 +4,7 @@ Dieses Verzeichnis enthält die API-Spezifikation für die Rezepte-App.
 
 ## Inhalt
 
-- `openapi.yml`: Die OpenAPI 3.0.3 Spezifikation der REST-API.
+- `openapi.yml`: Die OpenAPI 3.1.0 Spezifikation der REST-API.
 
 ## API Beschreibung
 
