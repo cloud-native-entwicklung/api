@@ -21,7 +21,7 @@ paths:
         '200':
           description: A paginated list of recipes.
           content:
-            application/json:
+            application/hal+json:
               schema:
                 $ref: '#/components/schemas/RecipePage'
         '400':
@@ -45,7 +45,7 @@ paths:
         '201':
           description: Recipe created.
           content:
-            application/json:
+            application/hal+json:
               schema:
                 $ref: '#/components/schemas/Recipe'
         '400':
@@ -67,7 +67,7 @@ paths:
         '200':
           description: The recipe.
           content:
-            application/json:
+            application/hal+json:
               schema:
                 $ref: '#/components/schemas/Recipe'
         '400':
@@ -97,7 +97,7 @@ paths:
         '200':
           description: Recipe updated.
           content:
-            application/json:
+            application/hal+json:
               schema:
                 $ref: '#/components/schemas/Recipe'
         '400':
@@ -170,66 +170,75 @@ components:
     RecipePage:
       type: object
       required:
-        - data
-        - nextCursor
+        - _embedded
+        - _links
       properties:
-        data:
-          type: array
-          items:
-            $ref: '#/components/schemas/Recipe'
-        nextCursor:
-          type:
-            - string
-            - "null"
-          description: The cursor for the next page. Null if there are no more items.
+        _embedded:
+          type: object
+          description: Enthält die eigentlichen Daten der Ressource. Hier finden sich die Rezepte unter dem Key `recipes` (entspricht dem ehemaligen `data` Feld).
+          properties:
+            recipes:
+              type: array
+              items:
+                $ref: '#/components/schemas/Recipe'
+        _links:
+          type: object
+          description: Enthält HAL-Links zur Navigation. Der Link mit der Relation `next` enthält die URL für die nächste Seite (incl. dem Cursor).
+          properties:
+            self:
+              $ref: 'hal.yml#/components/schemas/HalLink'
+            next:
+              $ref: 'hal.yml#/components/schemas/HalLink'
     Recipe:
-      type: object
-      required:
-        - id
-        - name
-        - servings
-        - lastEdited
-        - duration
-        - ingredients
-        - preparation
-      properties:
-        id:
-          type: string
-          maxLength: 64
-          readOnly: true
-        name:
-          type: string
-          minLength: 1
-          maxLength: 100
-        img:
-          type:
-            - string
-            - "null"
-          maxLength: 255
-          pattern: '^(/|https?://).+'
-          default: /recipe_pictures/default.jpg
-          description: URL of the recipe image, absolute or relative.
-        servings:
-          type: integer
-          minimum: 1
-        lastEdited:
-          type: string
-          format: date-time
-          readOnly: true
-        duration:
-          type: integer
-          minimum: 1
-          description: Preparation time in minutes.
-        difficulty:
-          $ref: '#/components/schemas/Difficulty'
-        ingredients:
-          type: array
-          maxItems: 100
-          items:
-            $ref: '#/components/schemas/Ingredient'
-        preparation:
-          type: string
-          maxLength: 2000
+      allOf:
+        - $ref: 'hal.yml#/components/schemas/HalResource'
+        - type: object
+          properties:
+            id:
+              type: string
+              maxLength: 64
+              readOnly: true
+            name:
+              type: string
+              minLength: 1
+              maxLength: 100
+            img:
+              type:
+                - string
+                - "null"
+              maxLength: 255
+              pattern: '^(/|https?://).+'
+              default: /recipe_pictures/default.jpg
+              description: URL of the recipe image, absolute or relative.
+            servings:
+              type: integer
+              minimum: 1
+            lastEdited:
+              type: string
+              format: date-time
+              readOnly: true
+            duration:
+              type: integer
+              minimum: 1
+              description: Preparation time in minutes.
+            difficulty:
+              $ref: '#/components/schemas/Difficulty'
+            ingredients:
+              type: array
+              maxItems: 100
+              items:
+                $ref: '#/components/schemas/Ingredient'
+            preparation:
+              type: string
+              maxLength: 2000
+          required:
+            - id
+            - name
+            - servings
+            - lastEdited
+            - duration
+            - ingredients
+            - preparation
     Ingredient:
       type: object
       required:

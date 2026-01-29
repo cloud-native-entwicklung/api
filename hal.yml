@@ -1,0 +1,48 @@
+components:
+  schemas:
+    HalLink:
+      type: object
+      required:
+        - href
+      properties:
+        href:
+          type: string
+          format: uri
+          description: Der Ziel-URI des Links.
+        templated:
+          type: boolean
+          description: Gibt an, ob der href ein URI-Template ist.
+        type:
+          type: string
+          description: Ein Hinweis auf den Media-Type des Ziel-Ressource.
+        deprecation:
+          type: string
+          format: uri
+          description: Wenn vorhanden, deutet dies darauf hin, dass der Link veraltet ist.
+        name:
+          type: string
+          description: Ein Bezeichner für den Link, um ihn von anderen mit derselben Relation zu unterscheiden.
+        profile:
+          type: string
+          format: uri
+          description: Ein Hinweis auf das Profil der Ziel-Ressource.
+        title:
+          type: string
+          description: Ein menschenlesbarer Titel für den Link.
+        hreflang:
+          type: string
+          description: Die Sprache der Ziel-Ressource.
+
+    HalResource:
+      type: object
+      properties:
+        _links:
+          type: object
+          readOnly: true
+          additionalProperties:
+            oneOf:
+              - $ref: '#/components/schemas/HalLink'
+              - type: array
+                items:
+                  $ref: '#/components/schemas/HalLink'
+          description: Die HAL-Links für diese Ressource.
