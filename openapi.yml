@@ -3,6 +3,13 @@ info:
   title: Recipes API
   description: API for managing recipes and their ingredients.
   version: 1.0.0
+tags:
+  - name: recipes
+    description: Operations related to recipes.
+  - name: ingredients
+    description: Operations related to the global ingredient catalog.
+  - name: ingredient assignments to recipes
+    description: Operations for managing ingredients within a specific recipe.
 servers:
   - url: http://localhost:8080
     description: Local Backend
@@ -12,6 +19,8 @@ paths:
   /recipes:
     summary: Operations on recipes collection
     get:
+      tags:
+        - recipes
       summary: Get all recipes
       description: Returns a paginated list of recipes using cursor-based pagination.
       parameters:
@@ -33,6 +42,8 @@ paths:
         default:
           $ref: '#/components/responses/DefaultErrorResponse'
     post:
+      tags:
+        - recipes
       summary: Add a new recipe
       description: Creates a new recipe.
       requestBody:
@@ -61,6 +72,8 @@ paths:
     parameters:
       - $ref: '#/components/parameters/RecipeIdParam'
     get:
+      tags:
+        - recipes
       summary: Get a recipe by ID
       description: Returns a single recipe.
       responses:
@@ -85,6 +98,8 @@ paths:
         default:
           $ref: '#/components/responses/DefaultErrorResponse'
     put:
+      tags:
+        - recipes
       summary: Update a recipe
       description: Updates an existing recipe by ID.
       requestBody:
@@ -115,6 +130,8 @@ paths:
         default:
           $ref: '#/components/responses/DefaultErrorResponse'
     delete:
+      tags:
+        - recipes
       summary: Delete a recipe
       description: Deletes a recipe by ID.
       responses:
@@ -128,6 +145,239 @@ paths:
                 $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
         '404':
           description: Rezept nicht gefunden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
+        default:
+          $ref: '#/components/responses/DefaultErrorResponse'
+  /recipes/{id}/ingredients:
+    summary: Manage ingredients of a recipe
+    parameters:
+      - $ref: '#/components/parameters/RecipeIdParam'
+    get:
+      tags:
+        - ingredient assignments to recipes
+      summary: Get all ingredients for a recipe
+      description: Returns a paginated list of ingredients assigned to the specified recipe.
+      parameters:
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: List of recipe ingredients.
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/RecipeIngredientAssignmentPage'
+        '400':
+          description: Ungültige Pagination-Parameter.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
+        '404':
+          description: Rezept nicht gefunden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
+        default:
+          $ref: '#/components/responses/DefaultErrorResponse'
+  /recipes/{id}/ingredients/{ingredientId}:
+    summary: Operations on a single recipe ingredient assignment
+    parameters:
+      - $ref: '#/components/parameters/RecipeIdParam'
+      - name: ingredientId
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 64
+        description: The ingredient ID.
+    put:
+      tags:
+        - ingredient assignments to recipes
+      summary: Add or update ingredient in recipe
+      description: Assigns an ingredient to the recipe or updates its quantity using PUT.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecipeIngredientAssignment'
+      responses:
+        '200':
+          description: Assignment updated.
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/RecipeIngredientAssignment'
+        '201':
+          description: Ingredient assigned.
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/RecipeIngredientAssignment'
+        '400':
+          description: Ungültige Daten.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
+        '404':
+          description: Rezept oder Zutat nicht gefunden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
+        default:
+          $ref: '#/components/responses/DefaultErrorResponse'
+    delete:
+      tags:
+        - ingredient assignments to recipes
+      summary: Remove ingredient from recipe
+      description: Removes the assignment of an ingredient from the recipe.
+      responses:
+        '204':
+          description: Ingredient removed from recipe.
+        '404':
+          description: Zuordnung nicht gefunden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
+        default:
+          $ref: '#/components/responses/DefaultErrorResponse'
+  /ingredients:
+    summary: Operations on ingredients collection
+    get:
+      tags:
+        - ingredients
+      summary: Get all ingredients
+      description: Returns a paginated list of all available ingredients.
+      parameters:
+        - $ref: '#/components/parameters/CursorParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: A paginated list of ingredients.
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/IngredientPage'
+        '400':
+          description: Ungültige Pagination-Parameter.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
+        default:
+          $ref: '#/components/responses/DefaultErrorResponse'
+    post:
+      tags:
+        - ingredients
+      summary: Create a new ingredient
+      description: Adds a new ingredient to the global catalog.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Ingredient'
+      responses:
+        '201':
+          description: Ingredient created.
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/Ingredient'
+        '400':
+          description: Ungültige Anfragedaten.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
+        default:
+          $ref: '#/components/responses/DefaultErrorResponse'
+  /ingredients/{id}:
+    summary: Operations on a single ingredient
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 64
+        description: The ingredient ID.
+    get:
+      tags:
+        - ingredients
+      summary: Get an ingredient by ID
+      description: Returns a single ingredient from the catalog.
+      responses:
+        '200':
+          description: The ingredient.
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/Ingredient'
+        '404':
+          description: Zutat nicht gefunden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
+        default:
+          $ref: '#/components/responses/DefaultErrorResponse'
+    put:
+      tags:
+        - ingredients
+      summary: Update an ingredient
+      description: Updates an existing ingredient in the catalog.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Ingredient'
+      responses:
+        '200':
+          description: Ingredient updated.
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/Ingredient'
+        '400':
+          description: Ungültige Daten oder ID-Konflikt.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
+        '404':
+          description: Zutat nicht gefunden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
+        default:
+          $ref: '#/components/responses/DefaultErrorResponse'
+    delete:
+      tags:
+        - ingredients
+      summary: Delete an ingredient
+      description: Deletes an ingredient from the catalog.
+      responses:
+        '204':
+          description: Ingredient deleted.
+        '400':
+          description: Zutat kann nicht gelöscht werden (z.B. noch in Rezepten verwendet).
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
+        '404':
+          description: Zutat nicht gefunden.
           content:
             application/problem+json:
               schema:
@@ -223,11 +473,6 @@ components:
               description: Preparation time in minutes.
             difficulty:
               $ref: '#/components/schemas/Difficulty'
-            ingredients:
-              type: array
-              maxItems: 100
-              items:
-                $ref: '#/components/schemas/Ingredient'
             preparation:
               type: string
               maxLength: 2000
@@ -237,24 +482,85 @@ components:
             - servings
             - lastEdited
             - duration
-            - ingredients
             - preparation
     Ingredient:
+      allOf:
+        - $ref: 'hal.yml#/components/schemas/HalResource'
+        - type: object
+          required:
+            - id
+            - name
+            - unit
+          properties:
+            id:
+              type: string
+              maxLength: 64
+              readOnly: true
+            name:
+              type: string
+              minLength: 1
+              maxLength: 100
+            unit:
+              $ref: '#/components/schemas/IngredientUnit'
+    IngredientPage:
       type: object
       required:
-        - unit
-        - quantity
-        - name
+        - _embedded
+        - _links
       properties:
-        unit:
-          $ref: '#/components/schemas/IngredientUnit'
-        quantity:
-          type: number
-          exclusiveMinimum: 0
-        name:
-          type: string
-          minLength: 1
-          maxLength: 100
+        _embedded:
+          type: object
+          description: Enthält die Zutaten unter dem Key `ingredients`.
+          properties:
+            ingredients:
+              type: array
+              items:
+                $ref: '#/components/schemas/Ingredient'
+        _links:
+          type: object
+          description: Enthält HAL-Links zur Navigation.
+          properties:
+            self:
+              $ref: 'hal.yml#/components/schemas/HalLink'
+            next:
+              $ref: 'hal.yml#/components/schemas/HalLink'
+    RecipeIngredientAssignment:
+      allOf:
+        - $ref: 'hal.yml#/components/schemas/HalResource'
+        - type: object
+          required:
+            - quantity
+          properties:
+            quantity:
+              type: number
+              exclusiveMinimum: 0
+              description: Die Menge der Zutat im Rezept.
+            ingredient:
+              $ref: '#/components/schemas/Ingredient'
+              readOnly: true
+              description: Die Details der Zutat (Read-Only).
+    RecipeIngredientAssignmentPage:
+      type: object
+      required:
+        - _embedded
+        - _links
+      properties:
+        _embedded:
+          type: object
+          description: Enthält die Zuordnungen unter dem Key `ingredients`.
+          properties:
+            ingredients:
+              type: array
+              items:
+                $ref: '#/components/schemas/RecipeIngredientAssignment'
+        _links:
+          type: object
+          description: Enthält HAL-Links zur Navigation.
+          properties:
+            self:
+              $ref: 'hal.yml#/components/schemas/HalLink'
+            next:
+              $ref: 'hal.yml#/components/schemas/HalLink'
     Difficulty:
       type: string
       default: medium
