@@ -102,22 +102,6 @@ components:
   schemas:
     Recipe:
       type: object
-      examples:
-        - id: "1"
-          name: "Spaghetti Carbonara"
-          img: "/recipe_pictures/default.jpg"
-          servings: 2
-          lastEdited: "2024-01-29T10:00:00Z"
-          duration: 20
-          difficulty: "easy"
-          ingredients:
-            - name: "Spaghetti"
-              quantity: 250
-              unit: "grams"
-            - name: "Eggs"
-              quantity: 2
-              unit: "pieces"
-          preparation: "Cook pasta, mix eggs with cheese, combine."
       required:
         - id
         - name
