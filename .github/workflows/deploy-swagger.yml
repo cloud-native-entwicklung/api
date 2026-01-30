@@ -71,8 +71,10 @@ jobs:
         run: |
           # Liste der Specs für das JS-Array generieren
           # Wir suchen im public/specs Ordner nach openapi.json Dateien
-          # Wir stellen sicher, dass 'main' (falls vorhanden) an erster Stelle steht
+          # Wir stellen sicher, dass 'main' (falls vorhanden) an erster Stelle steht,
+          # und der Rest alphabetisch sortiert ist.
           
+          # find liefert die Pfade, sort sortiert sie alphabetisch
           FOUND_FILES=$(find public/specs -type f -name "openapi.json" | sort)
           echo "Found files for JSON: $FOUND_FILES"
           
