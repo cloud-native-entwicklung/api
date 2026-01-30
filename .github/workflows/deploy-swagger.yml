@@ -69,29 +69,38 @@ jobs:
 
       - name: Setup Swagger UI
         run: |
-          # Liste der Specs für das JS-Array generieren (alphabetisch sortiert)
+          # Liste der Specs für das JS-Array generieren
           # Wir suchen im public/specs Ordner nach openapi.json Dateien
-          SPECS_JSON="["
+          # Wir stellen sicher, dass 'main' (falls vorhanden) an erster Stelle steht
           
-          # Debugging: was findet find?
-          # Wir nutzen -mindepth 1 um den public/specs Ordner selbst zu ignorieren (falls nötig)
-          # Und stellen sicher, dass wir nur Dateien finden
           FOUND_FILES=$(find public/specs -type f -name "openapi.json" | sort)
           echo "Found files for JSON: $FOUND_FILES"
           
-          FIRST=true
+          MAIN_SPEC=""
+          OTHER_SPECS=""
+          
           for spec in $FOUND_FILES; do
-            # spec ist z.B. public/specs/main/openapi.json
             folder=$(dirname "$spec")
             branch_name=$(basename "$folder")
-            if [ "$FIRST" = true ]; then
-              FIRST=false
+            if [ "$branch_name" = "main" ]; then
+              MAIN_SPEC="{url: 'specs/$branch_name/openapi.json', name: '$branch_name'}"
             else
-              SPECS_JSON="$SPECS_JSON,"
+              if [ -n "$OTHER_SPECS" ]; then
+                OTHER_SPECS="$OTHER_SPECS,"
+              fi
+              OTHER_SPECS="$OTHER_SPECS{url: 'specs/$branch_name/openapi.json', name: '$branch_name'}"
             fi
-            # Der Pfad in der URL muss relativ zur index.html sein (die in public/ liegt)
-            SPECS_JSON="$SPECS_JSON{url: 'specs/$branch_name/openapi.json', name: '$branch_name'}"
           done
+
+          SPECS_JSON="["
+          if [ -n "$MAIN_SPEC" ]; then
+            SPECS_JSON="$SPECS_JSON$MAIN_SPEC"
+            if [ -n "$OTHER_SPECS" ]; then
+              SPECS_JSON="$SPECS_JSON,$OTHER_SPECS"
+            fi
+          else
+            SPECS_JSON="$SPECS_JSON$OTHER_SPECS"
+          fi
           SPECS_JSON="$SPECS_JSON]"
           
           echo "Generated SPECS_JSON: $SPECS_JSON"
