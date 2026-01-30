@@ -65,15 +65,21 @@ jobs:
         run: |
           # Liste der Specs für das JS-Array generieren (alphabetisch sortiert)
           SPECS_JSON="["
-          # Nutze find um alle openapi.json zu finden und baue das Array
-          for spec in $(find public/specs -name "openapi.json" | sort); do
+          FILES=$(find public/specs -name "openapi.json" | sort)
+          FIRST=true
+          for spec in $FILES; do
             folder=$(dirname "$spec")
             branch_name=$(basename "$folder")
-            # Falls wir den Folder-Namen wieder zurück-mappen wollen oder einfach anzeigen
-            # Wir nehmen hier den Ordnernamen, der die Branch-Struktur widerspiegelt
-            SPECS_JSON="$SPECS_JSON{url: 'specs/$branch_name/openapi.json', name: '$branch_name'},"
+            if [ "$FIRST" = true ]; then
+              FIRST=false
+            else
+              SPECS_JSON="$SPECS_JSON,"
+            fi
+            SPECS_JSON="$SPECS_JSON{url: 'specs/$branch_name/openapi.json', name: '$branch_name'}"
           done
           SPECS_JSON="$SPECS_JSON]"
+          
+          echo "Generated SPECS_JSON: $SPECS_JSON"
 
           cat <<EOF > public/index.html
           <!DOCTYPE html>
@@ -94,8 +100,13 @@ jobs:
             <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-standalone-preset.js"></script>
             <script>
               window.onload = () => {
+                const specs = $SPECS_JSON;
+                if (specs.length === 0) {
+                  document.getElementById('swagger-ui').innerHTML = '<h1>Keine OpenAPI Spezifikationen gefunden.</h1>';
+                  return;
+                }
                 window.ui = SwaggerUIBundle({
-                  urls: $SPECS_JSON,
+                  urls: specs,
                   dom_id: '#swagger-ui',
                   deepLinking: true,
                   presets: [
