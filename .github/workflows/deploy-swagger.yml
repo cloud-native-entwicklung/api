@@ -1,11 +1,6 @@
 name: Deploy Swagger UI per Branch
 
 on:
-  push:
-    branches:
-      - '**'
-    paths:
-      - '**'
   workflow_dispatch:
 
 permissions:
