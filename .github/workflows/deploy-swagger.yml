@@ -44,23 +44,21 @@ jobs:
           for branch in $branches; do
             echo "Processing branch: $branch"
             
-            # Versuche zu prüfen, ob die Datei im Branch existiert (relativ zum Repo-Root: openapi.yml)
+            # Versuche zu prüfen, ob die Datei im Branch existiert
             if git show "origin/$branch:openapi.yml" > /dev/null 2>&1; then
-              # Ordnername sicherstellen (Slashes in Branchnamen durch Unterstriche ersetzen für Dateisystem)
               folder_name=$(echo "$branch" | sed 's/\//_/g')
               mkdir -p "public/specs/$folder_name"
               
-              echo "Extracting openapi.yml from $branch..."
-              git show "origin/$branch:openapi.yml" > openapi_tmp.yml
-              
-              # Da wir aktuell keine externen Referenzen haben, reicht das Bundeln der extrahierten Datei.
-              # Falls doch Referenzen existieren, müssten diese auch extrahiert werden.
-              # Wir bleiben beim 'bundle' Befehl, da er auch interne Refs auflöst falls gewünscht.
+              echo "Checking out files from $branch..."
+              # Wir checken den Inhalt des Branches in ein temporäres Verzeichnis aus,
+              # um Seiteneffekte mit dem aktuellen Checkout zu vermeiden und alle Refs zu haben.
+              mkdir -p "temp_checkout_$folder_name"
+              git archive "origin/$branch" | tar -x -C "temp_checkout_$folder_name"
               
               echo "Bundling $branch..."
-              redocly bundle openapi_tmp.yml --output "public/specs/$folder_name/openapi.json" --ext json
+              redocly bundle "temp_checkout_$folder_name/openapi.yml" --output "public/specs/$folder_name/openapi.json" --ext json
               
-              rm openapi_tmp.yml
+              rm -rf "temp_checkout_$folder_name"
             else
               echo "No openapi.yml found in branch $branch, skipping."
             fi
