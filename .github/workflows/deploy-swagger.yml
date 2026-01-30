@@ -36,6 +36,7 @@ jobs:
       - name: Bundle OpenAPI for each Branch
         run: |
           # Liste alle Remote-Branches (ohne HEAD und ohne gh-pages falls vorhanden)
+          # Explizit origin/ voranstellen und dann wieder entfernen für die Schleife
           branches=$(git branch -r | grep -v '->' | grep -v 'origin/gh-pages' | sed 's/origin\///' | xargs)
           
           echo "Found branches: $branches"
@@ -49,25 +50,40 @@ jobs:
               folder_name=$(echo "$branch" | sed 's/\//_/g')
               mkdir -p "public/specs/$folder_name"
               
-              # Branch kurz auschecken um alle Referenzen (hal.yml etc.) verfügbar zu haben
-              git checkout "origin/$branch" -- .
+              echo "Extracting openapi.yml from $branch..."
+              git show "origin/$branch:openapi.yml" > openapi_tmp.yml
               
-              redocly bundle openapi.yml --output "public/specs/$folder_name/openapi.json" --ext json
+              # Da wir aktuell keine externen Referenzen haben, reicht das Bundeln der extrahierten Datei.
+              # Falls doch Referenzen existieren, müssten diese auch extrahiert werden.
+              # Wir bleiben beim 'bundle' Befehl, da er auch interne Refs auflöst falls gewünscht.
               
-              # Zurücksetzen auf den Stand des aktuellen Pushes
-              git restore .
+              echo "Bundling $branch..."
+              redocly bundle openapi_tmp.yml --output "public/specs/$folder_name/openapi.json" --ext json
+              
+              rm openapi_tmp.yml
             else
               echo "No openapi.yml found in branch $branch, skipping."
             fi
           done
+          
+          echo "Content of public/specs:"
+          ls -R public/specs
 
       - name: Setup Swagger UI
         run: |
           # Liste der Specs für das JS-Array generieren (alphabetisch sortiert)
+          # Wir suchen im public/specs Ordner nach openapi.json Dateien
           SPECS_JSON="["
-          FILES=$(find public/specs -name "openapi.json" | sort)
+          
+          # Debugging: was findet find?
+          # Wir nutzen -mindepth 1 um den public/specs Ordner selbst zu ignorieren (falls nötig)
+          # Und stellen sicher, dass wir nur Dateien finden
+          FOUND_FILES=$(find public/specs -type f -name "openapi.json" | sort)
+          echo "Found files for JSON: $FOUND_FILES"
+          
           FIRST=true
-          for spec in $FILES; do
+          for spec in $FOUND_FILES; do
+            # spec ist z.B. public/specs/main/openapi.json
             folder=$(dirname "$spec")
             branch_name=$(basename "$folder")
             if [ "$FIRST" = true ]; then
@@ -75,11 +91,15 @@ jobs:
             else
               SPECS_JSON="$SPECS_JSON,"
             fi
+            # Der Pfad in der URL muss relativ zur index.html sein (die in public/ liegt)
             SPECS_JSON="$SPECS_JSON{url: 'specs/$branch_name/openapi.json', name: '$branch_name'}"
           done
           SPECS_JSON="$SPECS_JSON]"
           
           echo "Generated SPECS_JSON: $SPECS_JSON"
+          
+          # Sicherstellen, dass das Verzeichnis existiert (sollte es aber durch mkdir -p public/specs)
+          mkdir -p public
 
           cat <<EOF > public/index.html
           <!DOCTYPE html>
