@@ -1,6 +1,7 @@
 # Recipes API
 
 Dieses Verzeichnis enthält die API-Spezifikation für die Rezepte-App.
+Du findest diese in Form einer [Swagger-UI](https://avd-academy-learning-resources-huk-cloud-native-azubis-api.pages.timetoact.ghe.com/). [![Deploy Swagger UI per Branch](https://timetoact.ghe.com/AVD-Academy-Learning-Resources/huk-cloud-native-azubis-api/actions/workflows/deploy-swagger.yml/badge.svg)](https://timetoact.ghe.com/AVD-Academy-Learning-Resources/huk-cloud-native-azubis-api/actions/workflows/deploy-swagger.yml)
 
 ## Inhalt
 
