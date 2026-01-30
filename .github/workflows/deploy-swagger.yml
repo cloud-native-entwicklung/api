@@ -1,0 +1,126 @@
+name: Deploy Swagger UI per Branch
+
+on:
+  push:
+    branches:
+      - '**'
+    paths:
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Redocly CLI
+        run: npm install -g @redocly/cli
+
+      - name: Prepare Public Folder
+        run: mkdir -p public/specs
+
+      - name: Bundle OpenAPI for each Branch
+        run: |
+          # Liste alle Remote-Branches (ohne HEAD und ohne gh-pages falls vorhanden)
+          branches=$(git branch -r | grep -v '->' | grep -v 'origin/gh-pages' | sed 's/origin\///' | xargs)
+          
+          echo "Found branches: $branches"
+          
+          for branch in $branches; do
+            echo "Processing branch: $branch"
+            
+            # Versuche zu prüfen, ob die Datei im Branch existiert (relativ zum Repo-Root: openapi.yml)
+            if git show "origin/$branch:openapi.yml" > /dev/null 2>&1; then
+              # Ordnername sicherstellen (Slashes in Branchnamen durch Unterstriche ersetzen für Dateisystem)
+              folder_name=$(echo "$branch" | sed 's/\//_/g')
+              mkdir -p "public/specs/$folder_name"
+              
+              # Branch kurz auschecken um alle Referenzen (hal.yml etc.) verfügbar zu haben
+              git checkout "origin/$branch" -- .
+              
+              redocly bundle openapi.yml --output "public/specs/$folder_name/openapi.json" --ext json
+              
+              # Zurücksetzen auf den Stand des aktuellen Pushes
+              git restore .
+            else
+              echo "No openapi.yml found in branch $branch, skipping."
+            fi
+          done
+
+      - name: Setup Swagger UI
+        run: |
+          # Liste der Specs für das JS-Array generieren (alphabetisch sortiert)
+          SPECS_JSON="["
+          # Nutze find um alle openapi.json zu finden und baue das Array
+          for spec in $(find public/specs -name "openapi.json" | sort); do
+            folder=$(dirname "$spec")
+            branch_name=$(basename "$folder")
+            # Falls wir den Folder-Namen wieder zurück-mappen wollen oder einfach anzeigen
+            # Wir nehmen hier den Ordnernamen, der die Branch-Struktur widerspiegelt
+            SPECS_JSON="$SPECS_JSON{url: 'specs/$branch_name/openapi.json', name: '$branch_name'},"
+          done
+          SPECS_JSON="$SPECS_JSON]"
+
+          cat <<EOF > public/index.html
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8">
+            <title>Recipes API - Swagger UI</title>
+            <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+            <style>
+              html { box-sizing: border-box; overflow-y: scroll; }
+              *, *:before, *:after { box-sizing: inherit; }
+              body { margin: 0; background: #fafafa; }
+            </style>
+          </head>
+          <body>
+            <div id="swagger-ui"></div>
+            <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+            <script>
+              window.onload = () => {
+                window.ui = SwaggerUIBundle({
+                  urls: $SPECS_JSON,
+                  dom_id: '#swagger-ui',
+                  deepLinking: true,
+                  presets: [
+                    SwaggerUIBundle.presets.apis,
+                    SwaggerUIBundle.standalonePreset
+                  ],
+                  layout: "StandaloneLayout"
+                });
+              };
+            </script>
+          </body>
+          </html>
+          EOF
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./public
+
+  deploy:
+    needs: build-docs
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
