@@ -35,10 +35,10 @@ jobs:
 
       - name: Bundle OpenAPI for each Branch
         run: |
-          # Liste alle Remote-Branches sortiert nach Committer-Datum (neueste zuerst)
+          # Liste alle Remote-Branches sortiert nach Committer-Datum (älteste zuerst)
           # Wir nutzen git for-each-ref für eine zuverlässige Sortierung
           # origin/ wird entfernt für die interne Verarbeitung
-          branches=$(git for-each-ref --sort=-committerdate refs/remotes/origin --format='%(refname:short)' | grep -v -- '->' | grep -v 'origin/gh-pages' | grep -v 'origin/HEAD' | sed 's/origin\///' | xargs)
+          branches=$(git for-each-ref --sort=committerdate refs/remotes/origin --format='%(refname:short)' | grep -v -- '->' | grep -v 'origin/gh-pages' | grep -v 'origin/HEAD' | sed 's/origin\///' | xargs)
           
           echo "Found branches (sorted by date): $branches"
           
@@ -75,40 +75,25 @@ jobs:
         run: |
           # Liste der Specs für das JS-Array generieren
           # Wir nutzen die in branch_order.txt gespeicherte Reihenfolge (Commit History)
-          # 'main' soll jedoch (falls vorhanden) immer ganz oben stehen.
           
           ORDERED_BRANCHES=$(cat branch_order.txt)
           echo "Ordered branches from previous step: $ORDERED_BRANCHES"
           
-          MAIN_SPEC=""
-          OTHER_SPECS=""
+          SPECS_LIST=""
           
           for branch in $ORDERED_BRANCHES; do
             folder_name=$(echo "$branch" | sed 's/\//_/g')
             spec="public/specs/$folder_name/openapi.json"
             
             if [ -f "$spec" ]; then
-              if [ "$branch" = "main" ]; then
-                MAIN_SPEC="{url: 'specs/$folder_name/openapi.json', name: '$branch'}"
-              else
-                if [ -n "$OTHER_SPECS" ]; then
-                  OTHER_SPECS="$OTHER_SPECS,"
-                fi
-                OTHER_SPECS="$OTHER_SPECS{url: 'specs/$folder_name/openapi.json', name: '$branch'}"
+              if [ -n "$SPECS_LIST" ]; then
+                SPECS_LIST="$SPECS_LIST,"
               fi
+              SPECS_LIST="$SPECS_LIST{url: 'specs/$folder_name/openapi.json', name: '$branch'}"
             fi
           done
 
-          SPECS_JSON="["
-          if [ -n "$MAIN_SPEC" ]; then
-            SPECS_JSON="$SPECS_JSON$MAIN_SPEC"
-            if [ -n "$OTHER_SPECS" ]; then
-              SPECS_JSON="$SPECS_JSON,$OTHER_SPECS"
-            fi
-          else
-            SPECS_JSON="$SPECS_JSON$OTHER_SPECS"
-          fi
-          SPECS_JSON="$SPECS_JSON]"
+          SPECS_JSON="[$SPECS_LIST]"
           
           echo "Generated SPECS_JSON: $SPECS_JSON"
           
