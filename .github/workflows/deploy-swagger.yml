@@ -100,7 +100,7 @@ jobs:
                   deepLinking: true,
                   presets: [
                     SwaggerUIBundle.presets.apis,
-                    SwaggerUIBundle.standalonePreset
+                    SwaggerUIStandalonePreset
                   ],
                   layout: "StandaloneLayout"
                 });
