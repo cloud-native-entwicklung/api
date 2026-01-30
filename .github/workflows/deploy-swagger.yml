@@ -37,7 +37,7 @@ jobs:
         run: |
           # Liste alle Remote-Branches (ohne HEAD und ohne gh-pages falls vorhanden)
           # Explizit origin/ voranstellen und dann wieder entfernen für die Schleife
-          branches=$(git branch -r | grep -v '->' | grep -v 'origin/gh-pages' | sed 's/origin\///' | xargs)
+          branches=$(git branch -r | grep -v -- '->' | grep -v 'origin/gh-pages' | sed 's/origin\///' | xargs)
           
           echo "Found branches: $branches"
           
