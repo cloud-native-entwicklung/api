@@ -26,6 +26,12 @@ paths:
                 $ref: '#/components/schemas/RecipePage'
         '400':
           description: Ungültige Pagination-Parameter. Der Limit-Parameter muss zwischen 1 und 100 liegen, oder der Cursor ist ungültig oder abgelaufen.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
+        default:
+          $ref: '#/components/responses/DefaultErrorResponse'
     post:
       summary: Add a new recipe
       description: Creates a new recipe.
@@ -44,6 +50,12 @@ paths:
                 $ref: '#/components/schemas/Recipe'
         '400':
           description: Ungültige Anfragedaten. Dies kann durch fehlende Pflichtfelder oder Verletzungen von Validierungsregeln (z.B. zu kurzer Name) verursacht werden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
+        default:
+          $ref: '#/components/responses/DefaultErrorResponse'
   /recipes/{id}:
     summary: Operations on a single recipe
     parameters:
@@ -60,8 +72,18 @@ paths:
                 $ref: '#/components/schemas/Recipe'
         '400':
           description: Ungültiges ID-Format. Die ID entspricht nicht den erwarteten Anforderungen.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
         '404':
           description: Rezept nicht gefunden. Es existiert kein Rezept mit der angegebenen ID.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
+        default:
+          $ref: '#/components/responses/DefaultErrorResponse'
     put:
       summary: Update a recipe
       description: Updates an existing recipe by ID.
@@ -80,8 +102,18 @@ paths:
                 $ref: '#/components/schemas/Recipe'
         '400':
           description: Ungültige Daten oder ID-Konflikt. Der Request-Body ist fehlerhaft oder die ID im Pfad stimmt nicht mit der ID im Body überein.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
         '404':
           description: Rezept nicht gefunden. Das zu aktualisierende Rezept existiert nicht.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
+        default:
+          $ref: '#/components/responses/DefaultErrorResponse'
     delete:
       summary: Delete a recipe
       description: Deletes a recipe by ID.
@@ -90,9 +122,26 @@ paths:
           description: Recipe deleted.
         '400':
           description: Ungültiges ID-Format.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
         '404':
           description: Rezept nicht gefunden.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
+        default:
+          $ref: '#/components/responses/DefaultErrorResponse'
 components:
+  responses:
+    DefaultErrorResponse:
+      description: Ein Fehler ist aufgetreten.
+      content:
+        application/problem+json:
+          schema:
+            $ref: 'problem-details.yml#/components/schemas/ProblemDetails'
   parameters:
     RecipeIdParam:
       name: id
